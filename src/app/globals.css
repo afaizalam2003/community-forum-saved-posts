@@ -1,0 +1,637 @@
+/* ————————————————————————————————————————————————————————————
+   "The Card Catalog" — a library card catalog at dusk.
+   Posts are index cards; saving tucks a satin ribbon over the
+   edge and rubber-stamps the card. One saturated accent (the
+   ribbon); everything else is parchment, ink, and hairline.
+   ———————————————————————————————————————————————————————————— */
+:root {
+  /* Surfaces */
+  --paper: #f5f0e4; /* parchment reading surface */
+  --paper-deep: #ece4d2; /* page edges / vignette */
+  --card: #fdfbf4; /* the index card itself */
+  --band: #2b2117; /* espresso leather masthead */
+  --band-deep: #211910;
+
+  /* Ink */
+  --ink: #211c15;
+  --slate: #6d6454; /* muted meta text, AA on parchment */
+  --cream: #f2ead9; /* text on the dark band */
+  --cream-dim: #b7ab94;
+
+  /* The ONE accent */
+  --ribbon: #bd3d0b; /* burnt sienna satin */
+  --ribbon-deep: #92300a;
+  --ribbon-lift: #e2703d; /* accent on dark band, AA on --band */
+  --ribbon-bg: #f9ecdd; /* tint behind saved cards */
+
+  /* Details */
+  --rule: #ded3bc; /* hairline dividers */
+  --gold: #a98a52; /* foil hairline under the masthead */
+  --focus: #2563eb; /* WCAG-safe keyboard focus ring */
+
+  /* Type scale: 13 / 15 / 19 / 26 / 42 */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.1875rem;
+  --text-lg: 1.625rem;
+  --text-xl: 2.625rem;
+
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-newsreader), "Noto Naskh Arabic", Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Mono", monospace;
+
+  --radius: 6px;
+  --shadow-card: 0 1px 2px rgb(33 28 21 / 0.06), 0 4px 14px rgb(33 28 21 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(33 28 21 / 0.08), 0 10px 26px rgb(33 28 21 / 0.09);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: radial-gradient(120% 90% at 50% 0%, var(--paper) 55%, var(--paper-deep) 100%)
+    fixed var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper grain over everything, behind content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Visible keyboard focus, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+.shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 24px 96px;
+}
+
+/* ——— Masthead: the ledger spine ——— */
+.masthead {
+  background: linear-gradient(180deg, var(--band) 0%, var(--band-deep) 100%);
+  color: var(--cream);
+  border-bottom: 1px solid rgb(0 0 0 / 0.35);
+}
+
+/* sienna → gold foil strip under the band, echoing the ribbon */
+.masthead::after {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--ribbon) 0%,
+    var(--ribbon) 38%,
+    var(--gold) 100%
+  );
+}
+
+.masthead__inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 24px 16px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.masthead__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.masthead__glyph {
+  color: var(--ribbon-lift);
+  display: grid;
+}
+
+.masthead__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 560;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.masthead__spacer {
+  flex: 1;
+}
+
+.masthead__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cream-dim);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.control select {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--cream);
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(242 234 217 / 0.22);
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+
+.control select:hover {
+  border-color: rgb(242 234 217 / 0.45);
+}
+
+/* Light variant, used inside the page (course select) */
+.control--page {
+  color: var(--slate);
+}
+
+.control--page select {
+  color: var(--ink);
+  background: var(--card);
+  border-color: var(--rule);
+}
+
+.control--page select:hover {
+  border-color: var(--slate);
+}
+
+/* ——— Tabs (inside the dark band) ——— */
+.tabs {
+  display: inline-flex;
+  gap: 22px;
+}
+
+.tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  color: var(--cream-dim);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.tabs__tab:hover {
+  color: var(--cream);
+}
+
+.tabs__tab.is-active {
+  color: var(--cream);
+}
+
+.tabs__tab.is-active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -17px; /* sits on the band's bottom edge */
+  height: 3px;
+  background: var(--ribbon-lift);
+}
+
+.tabs__count {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 3px 7px 2px;
+  border-radius: 999px;
+  color: var(--ribbon-lift);
+  background: rgb(226 112 61 / 0.14);
+  border: 1px solid rgb(226 112 61 / 0.35);
+}
+
+/* ——— Page heading: a chapter opening ——— */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  margin-bottom: 26px;
+  border-bottom: 3px double color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.page-head h1 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-xl);
+  font-weight: 480;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.page-head__sub {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+/* ——— The catalog: post list & index cards ——— */
+.post-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.post-card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px 16px;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.post-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+
+.post-card.is-saved {
+  background: linear-gradient(180deg, var(--ribbon-bg) 0%, var(--card) 78%);
+  border-color: color-mix(in srgb, var(--ribbon) 26%, var(--rule));
+}
+
+/* Catalog number: mono, quiet, like a drawer label */
+.post-card__cat {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--slate) 72%, transparent);
+}
+
+.post-card__title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  /* Reserve the ribbon's corner so toggling never reflows text. */
+  padding-inline-end: 48px;
+}
+
+.post-card__body {
+  margin-top: 8px;
+  color: color-mix(in srgb, var(--ink) 88%, var(--slate));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  color: var(--slate);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.04em;
+}
+
+.post-card__count {
+  margin-inline-start: auto;
+}
+
+/* Rubber stamp — always rendered, fades in when saved: zero layout shift. */
+.post-card__stamp {
+  display: inline-block;
+  margin-inline-end: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ribbon);
+  border: 1.5px solid color-mix(in srgb, var(--ribbon) 75%, transparent);
+  border-radius: 3px;
+  padding: 3px 7px 2px;
+  transform: rotate(-4deg);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.is-saved .post-card__stamp {
+  opacity: 0.75;
+}
+
+[dir="rtl"] .post-card__stamp {
+  transform: rotate(4deg);
+}
+
+/* ——— The signature: satin bookmark ribbon ———
+   Hangs over the card's top edge like a real ribbon. inset-inline-end
+   flips it to the top-LEFT corner automatically under dir="rtl". */
+.ribbon {
+  position: absolute;
+  top: -7px; /* drapes over the edge */
+  inset-inline-end: 18px;
+  width: 34px;
+  height: 52px;
+  display: grid;
+  place-items: start center;
+  padding: 0;
+  z-index: 1;
+}
+
+.ribbon svg {
+  width: 26px;
+  height: 46px;
+  overflow: visible;
+}
+
+.ribbon__shape {
+  fill: var(--card);
+  stroke: color-mix(in srgb, var(--slate) 80%, transparent);
+  stroke-width: 1.5;
+  transition:
+    fill 180ms ease,
+    stroke 180ms ease,
+    filter 180ms ease;
+}
+
+.ribbon__fold {
+  fill: none;
+  stroke: none;
+  transition: fill 180ms ease;
+}
+
+.ribbon:hover svg {
+  transform: translateY(2px);
+  transition: transform 150ms ease;
+}
+
+.ribbon:hover .ribbon__shape {
+  stroke: var(--ribbon);
+}
+
+.ribbon[aria-pressed="true"] .ribbon__shape {
+  fill: var(--ribbon);
+  stroke: var(--ribbon-deep);
+  filter: drop-shadow(0 3px 3px rgb(146 48 10 / 0.3));
+}
+
+.ribbon[aria-pressed="true"] .ribbon__fold {
+  fill: var(--ribbon-deep);
+}
+
+/* The tuck: one orchestrated moment, ~200ms, only on save. */
+@keyframes ribbon-tuck {
+  0% {
+    transform: translateY(-12px) scaleY(0.8);
+  }
+  65% {
+    transform: translateY(2px) scaleY(1.04);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.ribbon[aria-pressed="true"] svg {
+  animation: ribbon-tuck 200ms ease-out;
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon[aria-pressed="true"] svg {
+    animation: none; /* crossfade via the fill transition instead */
+  }
+  .ribbon:hover svg {
+    transform: none;
+  }
+  .post-card:hover {
+    transform: none;
+  }
+  .card-enter {
+    animation: none !important;
+  }
+}
+
+/* Staggered reveal on first load. */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card-enter {
+  animation: card-enter 340ms ease-out backwards;
+}
+
+/* ——— Skeletons (loading = skeleton index cards, not a spinner) ——— */
+@keyframes shimmer {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+.skeleton-card {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px 16px;
+}
+
+.skeleton-card .bone {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--rule);
+  animation: shimmer 900ms ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-card .bone {
+    animation: none;
+  }
+}
+
+.skeleton-card .bone + .bone {
+  margin-top: 13px;
+}
+
+/* ——— Empty / error states: a quiet card from the drawer ——— */
+.state {
+  text-align: center;
+  border: 1px dashed color-mix(in srgb, var(--slate) 45%, transparent);
+  border-radius: var(--radius);
+  padding: 56px 24px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+}
+
+.state__glyph {
+  color: var(--ribbon);
+  margin-bottom: 14px;
+  display: inline-grid;
+}
+
+.state__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-md);
+  font-weight: 560;
+}
+
+.state__body {
+  color: var(--slate);
+  margin-top: 8px;
+  max-width: 42ch;
+  margin-inline: auto;
+}
+
+.state__action {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: var(--ribbon);
+  color: #fff;
+  font-size: var(--text-xs);
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 2px 8px rgb(146 48 10 / 0.28);
+}
+
+.state__action:hover {
+  background: var(--ribbon-deep);
+}
+
+/* ——— Load more: the next drawer ——— */
+.load-more {
+  display: block;
+  margin: 26px auto 0;
+  padding: 9px 26px;
+  border: 1px dashed color-mix(in srgb, var(--slate) 55%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--slate);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.load-more:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  border-style: solid;
+}
+
+.load-more:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ——— Mobile ——— */
+@media (max-width: 600px) {
+  .shell {
+    padding: 24px 16px 72px;
+  }
+
+  .masthead__inner {
+    gap: 14px;
+    padding: 14px 16px 12px;
+  }
+
+  .masthead__spacer {
+    display: none;
+  }
+
+  .masthead__controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tabs__tab.is-active::after {
+    bottom: -13px;
+  }
+
+  .page-head h1 {
+    font-size: var(--text-lg);
+  }
+
+  .post-card {
+    padding: 16px 16px 12px;
+  }
+
+  .ribbon {
+    inset-inline-end: 12px;
+  }
+}
